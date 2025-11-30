@@ -23,18 +23,18 @@ export default function Home() {
             </CardContent>
           </Card>
         </Link>
-        <Link href="/payments">
+        <Link href="/transactions">
           <Card className="hover:bg-gray-50 transition cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Payment History
+                Transaction History
               </CardTitle>
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">Payments</div>
+              <div className="text-2xl font-bold">Transactions</div>
               <p className="text-xs text-muted-foreground">
-                View transaction logs
+                View transaction history
               </p>
             </CardContent>
           </Card>

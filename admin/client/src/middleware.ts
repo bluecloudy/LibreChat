@@ -24,7 +24,7 @@ export const config = {
   matcher: [
     '/',
     '/users',
-    '/payments',
+    '/transactions',
     '/login',
   ],
 };

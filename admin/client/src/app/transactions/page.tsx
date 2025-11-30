@@ -26,7 +26,7 @@ interface Transaction {
 
 import Cookies from 'js-cookie';
 
-export default function PaymentsPage() {
+export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -60,7 +60,7 @@ export default function PaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Payment History</h1>
+      <h1 className="text-3xl font-bold">Transactions</h1>
       <div className="rounded-md border bg-white">
         <Table>
           <TableHeader>

@@ -19,9 +19,9 @@ export function Sidebar() {
           <Users size={20} />
           Users
         </Link>
-        <Link href="/payments" className="flex items-center gap-3 p-3 rounded hover:bg-gray-800 transition">
+        <Link href="/transactions" className="flex items-center gap-3 p-3 rounded hover:bg-gray-800 transition">
           <CreditCard size={20} />
-          Payments
+          Transactions
         </Link>
       </nav>
       <div className="p-4 border-t border-gray-800">
