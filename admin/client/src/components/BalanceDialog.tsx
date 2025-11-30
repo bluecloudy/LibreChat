@@ -19,12 +19,17 @@ interface User {
 }
 
 interface BalanceDialogProps {
-  user: User;
+  user: {
+    _id: string;
+    name?: string;
+    email: string;
+  };
+  onBalanceUpdated?: () => void;
 }
 
 import Cookies from 'js-cookie';
 
-export function BalanceDialog({ user }: BalanceDialogProps) {
+export function BalanceDialog({ user, onBalanceUpdated }: BalanceDialogProps) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
@@ -68,6 +73,7 @@ export function BalanceDialog({ user }: BalanceDialogProps) {
       if (res.ok) {
         setOpen(false);
         setAmount('');
+        if (onBalanceUpdated) onBalanceUpdated();
       } else {
         console.error('Failed to update balance');
       }
