@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  admin-api:
+    build: ./api
+    ports:
+      - "3001:3001"
+    environment:
+      - MONGO_URI=${MONGO_URI}
+    networks:
+      - librechat_default
+
+  admin-client:
+    build: ./client
+    ports:
+      - "3002:3002"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001/api
+    depends_on:
+      - admin-api
+    networks:
+      - librechat_default
+
+networks:
+  librechat_default:
+    external: true
