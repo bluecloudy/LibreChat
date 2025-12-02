@@ -1,3 +1,4 @@
+import { API_URL } from '@/lib/config';
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -12,11 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useState } from "react"
 import { Wallet } from "lucide-react"
-
-interface User {
-  _id: string;
-  email: string;
-}
+import Cookies from 'js-cookie';
 
 interface BalanceDialogProps {
   user: {
@@ -27,8 +24,6 @@ interface BalanceDialogProps {
   onBalanceUpdated?: () => void;
 }
 
-import Cookies from 'js-cookie';
-
 export function BalanceDialog({ user, onBalanceUpdated }: BalanceDialogProps) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState('');
@@ -38,7 +33,7 @@ export function BalanceDialog({ user, onBalanceUpdated }: BalanceDialogProps) {
   const fetchBalance = async () => {
     try {
       const token = Cookies.get('admin_token');
-      const res = await fetch(`http://localhost:3001/api/users/${user._id}/balance`, {
+      const res = await fetch(`${API_URL}/api/users/${user._id}/balance`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -62,7 +57,7 @@ export function BalanceDialog({ user, onBalanceUpdated }: BalanceDialogProps) {
     setLoading(true);
     try {
       const token = Cookies.get('admin_token');
-      const res = await fetch(`http://localhost:3001/api/users/${user._id}/balance`, {
+      const res = await fetch(`${API_URL}/api/users/${user._id}/balance`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

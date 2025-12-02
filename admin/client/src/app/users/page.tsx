@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { API_URL } from '@/lib/config';
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from 'next/navigation';
 import {
   Table,
   TableBody,
@@ -9,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -21,8 +22,8 @@ import {
 import { EditUserDialog } from "@/components/EditUserDialog";
 import { BalanceDialog } from "@/components/BalanceDialog";
 import { AddUserDialog } from "@/components/AddUserDialog";
-import Cookies from 'js-cookie';
-import { Check, X, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Pagination } from "@/components/Pagination";
+import { Check, X, Search } from "lucide-react";
 
 interface User {
   _id: string;
@@ -36,32 +37,31 @@ interface User {
 }
 
 export default function UsersPage() {
+  const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [totalUsers, setTotalUsers] = useState(0);
 
-  const fetchUsers = () => {
+  const fetchUsers = useCallback(() => {
     setLoading(true);
-    const token = Cookies.get('admin_token');
     const params = new URLSearchParams({
       page: page.toString(),
-      limit: '10',
+      limit: pageSize.toString(),
       search,
       role: roleFilter
     });
 
-    fetch(`http://localhost:3001/api/users?${params}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
+    fetch(`${API_URL}/api/users?${params}`, {
+      credentials: 'include'
     })
       .then((res) => {
         if (res.status === 401) {
-          window.location.href = '/login';
+          router.push('/login');
           return null;
         }
         return res.json();
@@ -78,17 +78,17 @@ export default function UsersPage() {
         console.error(err);
         setLoading(false);
       });
-  };
+  }, [page, pageSize, search, roleFilter, router]);
 
   useEffect(() => {
     fetchUsers();
-  }, [page, roleFilter]); // Fetch when page or role changes
+  }, [fetchUsers]); // Fetch when fetchUsers changes (which depends on page, search, roleFilter)
 
   // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
       setPage(1); // Reset to page 1 on search
-      fetchUsers();
+      // fetchUsers will be called because search changed, which updates fetchUsers
     }, 500);
     return () => clearTimeout(timer);
   }, [search]);
@@ -140,7 +140,7 @@ export default function UsersPage() {
           <TableBody>
             {users.map((user, index) => (
               <TableRow key={user._id}>
-                <TableCell>{(page - 1) * 10 + index + 1}</TableCell>
+                <TableCell>{(page - 1) * pageSize + index + 1}</TableCell>
                 <TableCell>
                   <div className="font-medium">{user.name || 'N/A'}</div>
                   <div className="text-sm text-gray-500">{user.username}</div>
@@ -178,31 +178,17 @@ export default function UsersPage() {
         </Table>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">
-          Showing {(page - 1) * 10 + 1} to {Math.min(page * 10, totalUsers)} of {totalUsers} entries
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={page === 1}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        pageSize={pageSize}
+        totalItems={totalUsers}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+      />
     </div>
   );
 }

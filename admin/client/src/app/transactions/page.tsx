@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { API_URL } from '@/lib/config';
+import { useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Table,
   TableBody,
@@ -10,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Pagination } from "@/components/Pagination";
 
 interface Transaction {
   _id: string;
@@ -24,29 +27,37 @@ interface Transaction {
   createdAt: string;
 }
 
-import Cookies from 'js-cookie';
-
 export default function TransactionsPage() {
+  const router = useRouter();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalTransactions, setTotalTransactions] = useState(0);
 
-  useEffect(() => {
-    const token = Cookies.get('admin_token');
-    fetch('http://localhost:3001/api/transactions', {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
+  const fetchTransactions = useCallback(() => {
+    setLoading(true);
+    const params = new URLSearchParams({
+      page: page.toString(),
+      limit: pageSize.toString()
+    });
+
+    fetch(`${API_URL}/api/transactions?${params}`, {
+      credentials: 'include'
     })
       .then((res) => {
         if (res.status === 401) {
-          window.location.href = '/login';
-          return [];
+          router.push('/login');
+          return null;
         }
         return res.json();
       })
       .then((data) => {
-        if (Array.isArray(data)) {
-          setTransactions(data);
+        if (data) {
+          setTransactions(data.transactions);
+          setTotalPages(data.pages);
+          setTotalTransactions(data.total);
         }
         setLoading(false);
       })
@@ -54,9 +65,13 @@ export default function TransactionsPage() {
         console.error(err);
         setLoading(false);
       });
-  }, []);
+  }, [page, pageSize, router]);
 
-  if (loading) return <div className="p-4">Loading...</div>;
+  useEffect(() => {
+    fetchTransactions();
+  }, [fetchTransactions]);
+
+  if (loading && page === 1 && !transactions.length) return <div className="p-4">Loading...</div>;
 
   return (
     <div className="space-y-6">
@@ -89,9 +104,28 @@ export default function TransactionsPage() {
                 <TableCell>{new Date(tx.createdAt).toLocaleString()}</TableCell>
               </TableRow>
             ))}
+            {transactions.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                  No transactions found.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        pageSize={pageSize}
+        totalItems={totalTransactions}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+      />
     </div>
   );
 }

@@ -57,7 +57,7 @@ export async function GET(
     await connectDB();
     const balance = await Balance.findOne({ user: params.id });
     return NextResponse.json({ tokenCredits: balance?.tokenCredits || 0 });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to fetch balance' }, { status: 500 });
   }
 }

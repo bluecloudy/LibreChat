@@ -12,6 +12,7 @@ RUN npm run build
 EXPOSE 3001
 
 ENV PORT=3001
-ENV HOSTname="0.0.0.0"
+ENV HOSTNAME="0.0.0.0"
 
 CMD ["npm", "start"]
+

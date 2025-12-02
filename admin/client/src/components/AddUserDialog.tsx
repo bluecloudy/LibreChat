@@ -1,3 +1,4 @@
+import { API_URL } from '@/lib/config';
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -44,7 +45,7 @@ export function AddUserDialog({ onUserAdded }: AddUserDialogProps) {
 
     try {
       const token = Cookies.get('admin_token');
-      const res = await fetch('http://localhost:3001/api/users', {
+      const res = await fetch(`${API_URL}/api/users`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

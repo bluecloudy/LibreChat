@@ -1,9 +1,9 @@
 'use client';
 
+import { API_URL } from '@/lib/config';
 import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Users, Activity, Coins } from 'lucide-react';
-import Cookies from 'js-cookie';
 
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -30,11 +30,8 @@ export default function Home() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const token = Cookies.get('admin_token');
-        const res = await fetch('http://localhost:3001/api/dashboard/stats', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
+        const res = await fetch(`${API_URL}/api/dashboard/stats`, {
+          credentials: 'include'
         });
         if (res.ok) {
           const data = await res.json();

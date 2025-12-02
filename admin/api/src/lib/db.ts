@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/LibreChat';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://user:7d1947f168@localhost:27018/LibreChat';
 
 if (!MONGO_URI) {
   throw new Error('Please define the MONGO_URI environment variable inside .env');
@@ -12,6 +12,7 @@ interface MongooseCache {
 }
 
 declare global {
+  // eslint-disable-next-line no-var
   var mongoose: MongooseCache;
 }
 

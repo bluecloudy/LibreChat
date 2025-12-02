@@ -1,10 +1,12 @@
 'use client';
 
+import { API_URL } from '@/lib/config';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Users, CreditCard, LayoutDashboard, LogOut } from 'lucide-react';
-import Cookies from 'js-cookie';
 
 export function Sidebar() {
+  const router = useRouter();
   return (
     <div className="h-screen w-64 bg-gray-900 text-white flex flex-col">
       <div className="p-6 text-2xl font-bold border-b border-gray-800">
@@ -27,9 +29,8 @@ export function Sidebar() {
       <div className="p-4 border-t border-gray-800">
         <button
           onClick={async () => {
-            await fetch('http://localhost:3001/api/auth/logout', { method: 'POST' });
-            Cookies.remove('admin_token');
-            window.location.href = '/login';
+            await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+            router.push('/login');
           }}
           className="flex items-center gap-3 p-3 w-full rounded hover:bg-red-900/50 text-red-400 transition"
         >

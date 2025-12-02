@@ -1,14 +1,13 @@
-import { SignJWT, jwtVerify } from 'jose';
+import { SignJWT, jwtVerify, JWTPayload } from 'jose';
 import { cookies, headers } from 'next/headers';
-import { NextRequest, NextResponse } from 'next/server';
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'supersecretkey123');
 
-export async function signToken(payload: any) {
+export async function signToken(payload: JWTPayload) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime('24h')
+    .setExpirationTime('1d')
     .sign(secret);
 }
 
@@ -16,30 +15,34 @@ export async function verifyToken(token: string) {
   try {
     const { payload } = await jwtVerify(token, secret);
     return payload;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
 
 export async function getSession() {
-  const cookieToken = cookies().get('admin_token')?.value;
-  if (cookieToken) return await verifyToken(cookieToken);
+  const cookieStore = cookies();
+  const token = cookieStore.get('admin_token')?.value;
 
-  // Also check Authorization header if we are in an API route context (harder to access headers() here directly for Bearer without passing request)
-  // For now, let's assume we might need to pass the request to getSession or rely on cookies.
-  // But wait, Next.js headers() allows reading headers.
+  if (token) {
+    const session = await verifyToken(token);
+    if (session) return session;
+  }
+
+  // Check Authorization header
   const headersList = headers();
-  const authHeader = headersList.get('authorization');
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.substring(7);
-    return await verifyToken(token);
+  const authHeader = headersList.get('Authorization');
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const bearerToken = authHeader.substring(7);
+    const session = await verifyToken(bearerToken);
+    if (session) return session;
   }
 
   return null;
 }
 
-export async function login(username: string) {
-  const token = await signToken({ username, role: 'admin' });
+export async function login(username: string, role: string = 'admin') {
+  const token = await signToken({ username, role });
   cookies().set('admin_token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',

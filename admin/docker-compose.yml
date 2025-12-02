@@ -2,24 +2,29 @@ version: "3.8"
 
 services:
   admin-api:
+    container_name: admin-api
+    image: blcloudy/librechat-admin-api:latest
     build: ./api
-    ports:
-      - "3001:3001"
+    restart: always
+    expose:
+      - "3001"
     environment:
       - MONGO_URI=${MONGO_URI}
-    networks:
-      - librechat_default
+      - ALLOWED_ORIGIN=http://localhost:3002
 
   admin-client:
+    container_name: admin-client
+    image: blcloudy/librechat-admin-frontend:latest
     build: ./client
+    restart: always
     ports:
       - "3002:3002"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:3001/api
+      - NEXT_PUBLIC_API_URL=
+      - API_PROXY_URL=http://admin-api:3001
+      - BASE_PATH=
     depends_on:
       - admin-api
-    networks:
-      - librechat_default
 
 networks:
   librechat_default:

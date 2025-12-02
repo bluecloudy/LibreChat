@@ -1,3 +1,4 @@
+import { API_URL } from '@/lib/config';
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -55,7 +56,7 @@ export function EditUserDialog({ user, onUserUpdated }: EditUserDialogProps) {
     setLoading(true);
     try {
       const token = Cookies.get('admin_token');
-      const res = await fetch(`http://localhost:3001/api/users/${user._id}`, {
+      const res = await fetch(`${API_URL}/api/users/${user._id}`, {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

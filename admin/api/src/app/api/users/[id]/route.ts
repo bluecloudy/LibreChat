@@ -17,7 +17,8 @@ export async function PUT(
     await connectDB();
     const body = await request.json();
     const { name, username, email, role, emailVerified, password } = body;
-
+    
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const updateData: any = { name, username, email, role, emailVerified };
 
     if (password && password.trim() !== '') {

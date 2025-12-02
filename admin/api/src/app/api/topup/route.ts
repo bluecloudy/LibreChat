@@ -43,6 +43,8 @@ export async function POST(request: Request) {
       // We might want to store transactionId somewhere, maybe we can append it to model or if we update schema.
       // For now, let's assume 'payment_topup' is enough, or append ID if needed.
     });
+    // Log transactionId for reference (or add to schema later)
+    console.log(`Topup processed with transactionId: ${transactionId}`);
 
     return NextResponse.json({
       success: true,
