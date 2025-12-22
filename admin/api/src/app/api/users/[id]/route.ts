@@ -17,7 +17,7 @@ export async function PUT(
     await connectDB();
     const body = await request.json();
     const { name, username, email, role, emailVerified, password } = body;
-    
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const updateData: any = { name, username, email, role, emailVerified };
 
@@ -39,5 +39,29 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating user:', error);
     return NextResponse.json({ error: 'Failed to update user' }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  const session = await getSession();
+  if (!session || session.role !== 'ADMIN') {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    await connectDB();
+    const user = await User.findByIdAndDelete(params.id);
+
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: 'User deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting user:', error);
+    return NextResponse.json({ error: 'Failed to delete user' }, { status: 500 });
   }
 }

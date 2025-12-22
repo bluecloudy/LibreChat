@@ -22,6 +22,7 @@ import {
 import { EditUserDialog } from "@/components/EditUserDialog";
 import { BalanceDialog } from "@/components/BalanceDialog";
 import { AddUserDialog } from "@/components/AddUserDialog";
+import { DeleteUserDialog } from "@/components/DeleteUserDialog";
 import { Pagination } from "@/components/Pagination";
 import { Check, X, Search } from "lucide-react";
 
@@ -147,9 +148,8 @@ export default function UsersPage() {
                 </TableCell>
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
-                  <span className={`px-2 py-1 rounded-full text-xs ${
-                    user.role === 'ADMIN' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'
-                  }`}>
+                  <span className={`px-2 py-1 rounded-full text-xs ${user.role === 'ADMIN' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'
+                    }`}>
                     {user.role}
                   </span>
                 </TableCell>
@@ -164,6 +164,7 @@ export default function UsersPage() {
                 <TableCell className="text-right space-x-2">
                   <BalanceDialog user={user} onBalanceUpdated={fetchUsers} />
                   <EditUserDialog user={user} onUserUpdated={fetchUsers} />
+                  <DeleteUserDialog user={user} onUserDeleted={fetchUsers} />
                 </TableCell>
               </TableRow>
             ))}
